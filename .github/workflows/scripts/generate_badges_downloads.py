@@ -15,16 +15,19 @@ def fetch_all_releases():
     releases = []
     page = 1
 
-    while True:
-        response = requests.get(f"https://api.github.com/repos/{OWNER}/{REPO}/releases?per_page={PER_PAGE}&page={page}")
-        response.raise_for_status()
+    # ⚡ Bolt: Use a session to reuse TCP connections and TLS handshakes,
+    # which significantly speeds up fetching multiple pages from the same host.
+    with requests.Session() as session:
+        while True:
+            response = session.get(f"https://api.github.com/repos/{OWNER}/{REPO}/releases?per_page={PER_PAGE}&page={page}")
+            response.raise_for_status()
 
-        page_data = response.json()
-        if not page_data:
-            break
+            page_data = response.json()
+            if not page_data:
+                break
 
-        releases.extend(page_data)
-        page += 1
+            releases.extend(page_data)
+            page += 1
 
     return releases
 
