@@ -27,6 +27,12 @@ def fetch_all_releases():
                 break
 
             releases.extend(page_data)
+
+            # ⚡ Bolt: If the current page returned fewer items than the max per page,
+            # we know this is the last page. Breaking early saves one unnecessary HTTP request.
+            if len(page_data) < PER_PAGE:
+                break
+
             page += 1
 
     return releases
