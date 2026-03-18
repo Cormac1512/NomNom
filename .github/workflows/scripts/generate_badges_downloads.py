@@ -27,6 +27,11 @@ def fetch_all_releases():
                 break
 
             releases.extend(page_data)
+
+            # ⚡ Bolt: Prevent redundant API request when the last page is partially full
+            if len(page_data) < PER_PAGE:
+                break
+
             page += 1
 
     return releases
