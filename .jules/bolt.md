@@ -1,3 +1,3 @@
-## 2024-05-15 - [API Polling Optimization]
-**Learning:** For Python scripts that paginate API endpoints, creating a new `requests.get` connection inside a loop incurs significant overhead from TCP/TLS handshakes for every request.
-**Action:** Use a `requests.Session()` context block to reuse connections, which often halves the execution time depending on latency and page counts.
+## 2026-03-18 - [Optimization of fetch_all_releases API calls]
+**Learning:** [When fetching pages of data from an API until empty, checking if the current page returned fewer items than the max page size can avoid one whole redundant API request at the end.]
+**Action:** [Always look for early break conditions in while loops that fetch paginated APIs. Ensure local artifacts are removed before committing.]
