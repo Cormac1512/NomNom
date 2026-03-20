@@ -27,6 +27,12 @@ def fetch_all_releases():
                 break
 
             releases.extend(page_data)
+
+            # ⚡ Bolt: Early break if the current page has fewer items than PER_PAGE,
+            # saving an unnecessary final API request that would just return an empty list.
+            if len(page_data) < PER_PAGE:
+                break
+
             page += 1
 
     return releases
