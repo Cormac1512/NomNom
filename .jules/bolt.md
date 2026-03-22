@@ -1,3 +1,3 @@
-## 2024-05-15 - [API Polling Optimization]
-**Learning:** For Python scripts that paginate API endpoints, creating a new `requests.get` connection inside a loop incurs significant overhead from TCP/TLS handshakes for every request.
-**Action:** Use a `requests.Session()` context block to reuse connections, which often halves the execution time depending on latency and page counts.
+## 2024-05-24 - Optimizing GitHub API Pagination
+**Learning:** Checking the `response.links` for the 'next' relation from the GitHub API Link header avoids making a redundant API request for an empty page. Without this, paginated requests will always execute one final request that returns an empty result set.
+**Action:** Always check `response.links` for `'next'` when fetching paginated data from the GitHub API using `requests` to stop early and save an API call.
