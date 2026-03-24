@@ -13,21 +13,25 @@ PER_PAGE = 100  # max allowed by GitHub
 
 def fetch_all_releases():
     releases = []
-    page = 1
 
     # ⚡ Bolt: Use a session to reuse TCP connections and TLS handshakes,
     # which significantly speeds up fetching multiple pages from the same host.
     with requests.Session() as session:
-        while True:
-            response = session.get(f"https://api.github.com/repos/{OWNER}/{REPO}/releases?per_page={PER_PAGE}&page={page}")
+        url = (
+            f"https://api.github.com/repos/{OWNER}/{REPO}/releases"
+            f"?per_page={PER_PAGE}&page=1"
+        )
+        while url:
+            response = session.get(url)
             response.raise_for_status()
 
-            page_data = response.json()
-            if not page_data:
-                break
+            releases.extend(response.json())
 
-            releases.extend(page_data)
-            page += 1
+            # ⚡ Bolt: Use `response.links` to check for the 'next' page.
+            # This avoids making an extra, redundant API call just to receive
+            # an empty list, saving execution time and reducing API
+            # rate limit consumption.
+            url = response.links.get("next", {}).get("url")
 
     return releases
 
@@ -41,7 +45,8 @@ def generate_downloads_json(releases):
         tag_downloads = sum(
             asset["download_count"]
             for asset in release.get("assets", [])
-            if asset.get("content_type") != "application/json"  # exclude metadata file
+            # exclude metadata file
+            if asset.get("content_type") != "application/json"
         )
 
         total += tag_downloads  # update total to write at the end
