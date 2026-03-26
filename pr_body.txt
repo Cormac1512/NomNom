@@ -1,0 +1,4 @@
+💡 What: Optimized `generate_badges_downloads.py` to check `response.links` for the 'next' relation during GitHub API pagination.
+🎯 Why: Previously, the script would always make one final, redundant API request that returned an empty array to determine it had reached the end of the pages. This optimization prevents that wasted network call.
+📊 Impact: Saves exactly one redundant HTTP request per script execution, marginally improving execution time and saving on API rate limits.
+🔬 Measurement: Verified locally using `time` and successfully passed `flake8` linting.
