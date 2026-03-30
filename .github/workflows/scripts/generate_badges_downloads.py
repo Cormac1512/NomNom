@@ -19,7 +19,11 @@ def fetch_all_releases():
     # which significantly speeds up fetching multiple pages from the same host.
     with requests.Session() as session:
         while True:
-            response = session.get(f"https://api.github.com/repos/{OWNER}/{REPO}/releases?per_page={PER_PAGE}&page={page}")
+            url = (
+                f"https://api.github.com/repos/{OWNER}/{REPO}/releases?"
+                f"per_page={PER_PAGE}&page={page}"
+            )
+            response = session.get(url)
             response.raise_for_status()
 
             page_data = response.json()
@@ -27,6 +31,13 @@ def fetch_all_releases():
                 break
 
             releases.extend(page_data)
+
+            # ⚡ Bolt: Check the 'Link' header to determine if there is
+            # a next page. This skips making an extra request that only
+            # returns an empty list.
+            if "next" not in response.links:
+                break
+
             page += 1
 
     return releases
@@ -41,7 +52,8 @@ def generate_downloads_json(releases):
         tag_downloads = sum(
             asset["download_count"]
             for asset in release.get("assets", [])
-            if asset.get("content_type") != "application/json"  # exclude metadata file
+            # exclude metadata file
+            if asset.get("content_type") != "application/json"
         )
 
         total += tag_downloads  # update total to write at the end
