@@ -13,21 +13,25 @@ PER_PAGE = 100  # max allowed by GitHub
 
 def fetch_all_releases():
     releases = []
-    page = 1
 
     # ⚡ Bolt: Use a session to reuse TCP connections and TLS handshakes,
     # which significantly speeds up fetching multiple pages from the same host.
     with requests.Session() as session:
+        url = f"https://api.github.com/repos/{OWNER}/{REPO}/releases"
+        params = {"per_page": PER_PAGE, "page": 1}
+
         while True:
-            response = session.get(f"https://api.github.com/repos/{OWNER}/{REPO}/releases?per_page={PER_PAGE}&page={page}")
+            response = session.get(url, params=params)
             response.raise_for_status()
 
-            page_data = response.json()
-            if not page_data:
-                break
+            releases.extend(response.json())
 
-            releases.extend(page_data)
-            page += 1
+            # ⚡ Bolt: Use response.links to avoid a redundant request.
+            if "next" in response.links:
+                url = response.links["next"]["url"]
+                params = None  # URL already includes query params
+            else:
+                break
 
     return releases
 
